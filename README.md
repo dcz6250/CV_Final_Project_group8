@@ -454,15 +454,9 @@ URFD.
 
 Sample frames:
 
-<figure>
-<img src="Demo/video1/1.168.jpg" alt="Demo 1 sample frame" />
-<figcaption aria-hidden="true">Demo 1 sample frame</figcaption>
-</figure>
+![Demo 1 sample frame](Demo/video1/1.168.jpg)
 
-<figure>
-<img src="Demo/video2/5.733.jpg" alt="Demo 2 sample frame" />
-<figcaption aria-hidden="true">Demo 2 sample frame</figcaption>
-</figure>
+![Demo 2 sample frame](Demo/video2/5.733.jpg)
 
 The demo notebook exports an annotated MP4, a per-frame CSV log, and
 screenshots for newly triggered warning/danger events. The generated
