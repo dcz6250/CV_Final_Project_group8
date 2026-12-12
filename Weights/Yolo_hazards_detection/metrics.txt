@@ -1,0 +1,31 @@
+模型版本：V2_Baseline
+訓練資料集：C:\PHELE_YOLO11\PHELE_v2\data.yaml
+Epochs：設定50；實際50；CSV最高mAP50-95對應第44輪。
+best.pt常已strip_optimizer，checkpoint epoch=-1不代表未訓練；實際Epoch依本模型原始results.csv。
+類別權重：cls_pw=0.0；無類別頻率加權（有效每類1）。
+權重來源：C:\PHELE_YOLO11\runs\phele_v2_5class_fixed_50e\weights\best.pt
+SHA256：48157bc9b7c102e0f9aeff1f01fe305137a5d2033ece3e2be64a43fe1d06b263
+五類ID：0 fire；1 smoke；2 wet_floor；3 knife；4 stairs。CPU載入驗證詳見根目錄weights_load_verification.json。
+Loss／訓練圖：C:\PHELE_YOLO11\runs\phele_v2_5class_fixed_50e\results.png（原圖直接複製，未重建）。
+原始訓練數據：C:\PHELE_YOLO11\runs\phele_v2_5class_fixed_50e\results.csv
+
+指標順序：Precision / Recall / mAP50 / mAP50-95，單位%。
+
+VAL：55.6308% / 51.1969% / 53.8743% / 29.8227%
+狀態：evaluated_existing_record
+評估資料：C:\PHELE_YOLO11\PHELE_v5_target_only\data.yaml；圖片2261張。
+指標來源：C:\PHELE_YOLO11\runs\phele_v5_validation_comparison\baseline\metrics.json，欄位metrics。
+混淆矩陣來源與分割：{"val_confusion_matrix.png": "C:\\PHELE_YOLO11\\runs\\phele_v5_validation_comparison\\baseline\\confusion_matrix.png", "val_confusion_matrix_normalized.png": "C:\\PHELE_YOLO11\\runs\\phele_v5_validation_comparison\\baseline\\confusion_matrix_normalized.png"}
+矩陣confidence=0.001、GT匹配IoU=0.5；null代表該原始紀錄未另存，未猜測。
+註：P/R are Ultralytics F1-curve selected operating points. AP integrates confidence; the fixed conf=.001 confusion matrix is a different operating point. 
+
+TEST：59.2205% / 47.5123% / 48.9365% / 26.7676%
+狀態：evaluated_existing_record
+評估資料：C:\PHELE_YOLO11\PHELE_v2\data.yaml；圖片2229張。
+指標來源：C:\PHELE_YOLO11\runs\phele_v5_final_test\baseline\metrics.json，欄位metrics。
+混淆矩陣來源與分割：{"test_confusion_matrix.png": "C:\\PHELE_YOLO11\\runs\\phele_v5_final_test\\baseline\\confusion_matrix.png", "test_confusion_matrix_normalized.png": "C:\\PHELE_YOLO11\\runs\\phele_v5_final_test\\baseline\\confusion_matrix_normalized.png"}
+矩陣confidence=0.001、GT匹配IoU=0.5；null代表該原始紀錄未另存，未猜測。
+註：Ultralytics selects its P/R operating point on the F1 confidence curve; AP integrates confidence. Matrix uses conf=0.001 and GT matching IoU=0.5; NMS IoU=0.7 is a separate setting. It is not the P/R F1-selected confidence operating point.
+
+缺失檔案／結果：無，本次要求的既有成果均齊全。
+本次僅整理既有成果及CPU載入驗證，未重新訓練、未重新跑Validation或Test。
