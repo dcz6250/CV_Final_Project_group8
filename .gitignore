@@ -1,0 +1,45 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter checkpoints and temporary files
+.ipynb_checkpoints/
+*.tmp
+*.log
+
+# Local datasets and generated preprocessing files
+data/
+datasets/
+SAFER-Activities/
+ViCaS/
+URFD/
+PHELE*/
+processed_*/
+*.pkl
+*.pickle
+*.npy
+*.npz
+
+# Training and inference outputs (keep curated Results/ and Demo/ folders)
+runs/
+wandb/
+demo_results/
+outputs/
+
+# Keep committed project weights; ignore other ad-hoc checkpoints
+*.ckpt
+*.pth
+# Do not ignore Weights/ - the trained weights required by the demo are committed.
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

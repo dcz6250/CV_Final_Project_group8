@@ -97,55 +97,21 @@ This project uses two datasets for model training and two additional video datas
 
 The project uses the official non-wheelchair split. The dataset-building notebook downloads the released keypoint archive, split files, and supporting metadata. It does not use the original video annotations to guess missing fine labels.
 
-### 4.2 Indoor elder objection — YOLO Hazard Detection Training Dataset
+### 4.2 Indoor elder objection — YOLO Hazard-Detection Training Dataset
 
-- **Source:** Roboflow Universe — Indoor elder objection, Version 3.
-- **Task:** Object Detection.
-- **Usage:** Training the YOLO-based hazard detection model.
-- **Annotation:** Bounding-box annotations with corresponding object class labels.
-- **Target Classes:**
+- **Source:** Roboflow Universe, **Indoor elder objection**, Version 3, by Zeka's Workspace.
+- **Task type:** Object Detection.
+- **Annotation type:** object-level bounding boxes associated with class labels, used as YOLO detection supervision.
+- **Target classes used by this project:**
+  1. `fire`
+  2. `smoke`
+  3. `wet_floor`
+  4. `knife`
+  5. `stairs`
 
-|Class ID|Category|
-|---|---|
-|0|Fire|
-|1|Smoke|
-|2|Wet Floor|
-|3|Knife|
-|4|Stairs|
+The project uses the Roboflow Version 3 dataset as the source of the hazard-detection training data. The original images and label files are not included in this repository; obtain the Version 3 export from Roboflow and configure the dataset paths locally before training.
 
-The Roboflow Version 3 dataset provides the object detection annotations used to train the hazard detection model. The original images and annotation files are not included in this repository.
-
-> **IMPORTANT — Dataset Metadata Correction**
-> 
-> The original file `weights/Yolo_hazards_detection/metrics.txt` contains incorrect dataset source information.
-> 
-> Specifically, the following dataset references in that file are **incorrect and should not be used**:
-> 
-> - `PHELE_v2`
-> - `PHELE_v5_target_only`
-> 
-> These entries are erroneous dataset metadata from an earlier record and do not represent the actual dataset used in this project.
-> 
-> **The correct YOLO training dataset is Roboflow Universe — Indoor elder objection (Version 3). PHELE was NOT used in this project.**
-> 
-> The original `metrics.txt` is retained without modification. This README provides the corrected dataset provenance and should be treated as the authoritative source for identifying the YOLO training dataset.
-> 
-> Note that this correction concerns the dataset names and paths recorded in `metrics.txt`. It does not independently revalidate the numerical evaluation metrics contained in that file.
-
----
-
-### Dataset and Evaluation Notes
-
-- **ST-GCN Training:** SAFER-Activities.
-    
-- **YOLO Hazard Detection Training:** Indoor elder objection (Roboflow Universe, Version 3).
-    
-- **End-to-end System Testing:** Both ViCaS and UR Fall Detection Dataset (URFD) are used to evaluate the integrated system with RGB video inputs.
-    
-
-ViCaS and URFD are used for system-level testing, not for training the YOLO or ST-GCN models. Their original annotations are not used as training supervision.
-
-The ST-GCN quantitative test metrics are evaluated on the held-out SAFER-Activities test split. ViCaS and URFD are used for end-to-end system testing rather than the reported ST-GCN benchmark evaluation.
+The public Roboflow listing identifies the project as an object-detection dataset and lists its classes. It does not clearly document whether every annotation was manually created, automatically generated, or independently quality-checked. Therefore, this README describes the available supervision as bounding-box annotations and does not claim a particular annotation provenance or quality-audit procedure.
 
 ### 4.3 ViCaS — End-to-End System Testing
 
@@ -223,60 +189,51 @@ The preprocessing notebook also retains 34 observed fine-label classes, but the 
 
 ## 6. Repository Structure
 
+The directory names below match the case-sensitive paths in this GitHub repository.
+
 ```text
-CV_Group8/
+CV_Final_Project_group8/
 ├── README.md
-├── requirements.txt                 # Add / maintain the Python dependencies here
-├── .gitignore                       # Recommended: exclude local data and cache files
+├── requirements.txt
+├── .gitignore
 │
-├── notebooks/
+├── Notebooks/
 │   ├── 01_download_dataset.ipynb
 │   ├── 02_build_skeleton_dataset.ipynb
 │   ├── 03_prepare_training_data.ipynb
 │   ├── 04_train_stgcn.ipynb
 │   └── 05_home_safety_demo.ipynb
 │
-├── weights/
+├── Weights/
 │   ├── ST-GCN/
 │   │   ├── best_model.pt
 │   │   ├── last_model.pt
 │   │   └── config.json
 │   ├── Yolo_hazards_detection/
-│   │   └── best.pt
+│   │   ├── best.pt
+│   │   └── metrics.txt
 │   └── Yolo_pose11n/
 │       └── yolo11n-pose.pt
 │
-├── results/
+├── Results/
 │   ├── ST-GCN/
-│   │   ├── test_metrics.csv
-│   │   ├── test_per_class.csv
-│   │   ├── test_confusion_matrix.png
-│   │   ├── val_confusion_matrix.png
-│   │   ├── training_curves.png
-│   │   ├── training_history.csv
-│   │   └── per_class_history.csv
 │   └── Yolo_hazards_detection/
-│       ├── results.csv
-│       ├── results.png
-│       ├── val_confusion_matrix.png
-│       ├── val_confusion_matrix_normalized.png
-│       ├── test_confusion_matrix.png
-│       └── test_confusion_matrix_normalized.png
 │
-└── demo/
+└── Demo/
     ├── video1/
     │   ├── visualization.mp4
-    │   └── sample frames (.jpg)
+    │   ├── 1.168.jpg
+    │   └── 1.293.jpg
     └── video2/
         ├── visualization.mp4
-        └── sample frames (.jpg)
+        └── 5.733.jpg
 ```
 
 ## 7. Experimental Results
 
 ### ST-GCN — 15-class Macro Action Recognition
 
-The following metrics are taken from the included `results/ST-GCN/test_metrics.csv` file.
+The following metrics are taken from the included `Results/ST-GCN/test_metrics.csv` file.
 
 | Metric | Test result |
 |---|---:|
@@ -286,7 +243,7 @@ The following metrics are taken from the included `results/ST-GCN/test_metrics.c
 | Macro F1-score | **75.46%** |
 | Weighted F1-score | 86.01% |
 
-Training configuration recorded in `weights/ST-GCN/config.json`:
+Training configuration recorded in `Weights/ST-GCN/config.json`:
 
 | Setting | Value |
 |---|---:|
@@ -317,45 +274,40 @@ The recorded YOLO training run was configured for 50 epochs. Precision and recal
 
 ### Result Files
 
-- ST-GCN training curves: [`results/ST-GCN/training_curves.png`](results/ST-GCN/training_curves.png)
-- ST-GCN test confusion matrix: [`results/ST-GCN/test_confusion_matrix.png`](results/ST-GCN/test_confusion_matrix.png)
-- ST-GCN per-class test metrics: [`results/ST-GCN/test_per_class.csv`](results/ST-GCN/test_per_class.csv)
-- YOLO training curves: [`results/Yolo_hazards_detection/results.png`](results/Yolo_hazards_detection/results.png)
-- YOLO test confusion matrix: [`results/Yolo_hazards_detection/test_confusion_matrix.png`](results/Yolo_hazards_detection/test_confusion_matrix.png)
+- ST-GCN training curves: [`Results/ST-GCN/training_curves.png`](Results/ST-GCN/training_curves.png)
+- ST-GCN test confusion matrix: [`Results/ST-GCN/test_confusion_matrix.png`](Results/ST-GCN/test_confusion_matrix.png)
+- ST-GCN per-class test metrics: [`Results/ST-GCN/test_per_class.csv`](Results/ST-GCN/test_per_class.csv)
+- YOLO training curves: [`Results/Yolo_hazards_detection/results.png`](Results/Yolo_hazards_detection/results.png)
+- YOLO test confusion matrix: [`Results/Yolo_hazards_detection/test_confusion_matrix.png`](Results/Yolo_hazards_detection/test_confusion_matrix.png)
 
-> **Dataset Provenance Notice:** The dataset paths recorded in `weights/Yolo_hazards_detection/metrics.txt` are incorrect. The PHELE references in that file do not represent the actual training dataset. The YOLO model was trained using Roboflow Universe — Indoor elder objection (Version 3). Please refer to Section 4.2 for the corrected dataset information.
 ## 8. Demo Results
 
 The repository includes two rendered sample videos generated during end-to-end testing with videos from the ViCaS and UR Fall Detection datasets:
 
-- [Demo Video 1](demo/video1/visualization.mp4)
-- [Demo Video 2](demo/video2/visualization.mp4)
+- [Demo Video 1](Demo/video1/visualization.mp4)
+- [Demo Video 2](Demo/video2/visualization.mp4)
 
 Sample frames:
 
-![Demo 1 sample frame](demo/video1/1.168.jpg)
+![Demo 1 sample frame](Demo/video1/1.168.jpg)
 
-![Demo 2 sample frame](demo/video2/5.733.jpg)
+![Demo 2 sample frame](Demo/video2/5.733.jpg)
 
 The demo notebook exports an annotated MP4, a per-frame CSV log, and screenshots for newly triggered warning/danger events. The generated output directory is configured as `demo_results/mode1|mode2/<video_name>/` in the notebook. The input video is not overwritten.
 
 ## 9. Installation
 
-The notebooks were developed and tested in a Windows environment with CUDA-enabled PyTorch. The recorded ST-GCN training notebook reports:
+The notebooks were developed in a Windows environment with CUDA-enabled PyTorch. The committed `requirements.txt` currently pins PyTorch `2.10.0+cu128`, torchvision `0.25.0+cu128`, and torchaudio `2.10.0+cu128`. The original development machine used an NVIDIA GeForce RTX 3060 with CUDA 12.8.
 
-- PyTorch: `2.11.0+cu128`
-- CUDA: `12.8`
-- GPU: `NVIDIA GeForce RTX 3060`
+For GPU execution, make sure the installed PyTorch build is compatible with your operating system, GPU driver, and CUDA runtime. If your machine requires a different PyTorch build, adjust the PyTorch-related entries in `requirements.txt` before installing. See the official [PyTorch installation selector](https://pytorch.org/get-started/locally/).
 
-Create and activate a Python environment, then install a PyTorch build compatible with the local operating system and CUDA driver. Install PyTorch separately using the official [PyTorch installation selector](https://pytorch.org/get-started/locally/).
-
-Install the remaining packages used by the notebooks:
+Install the dependencies listed in the repository file:
 
 ```bash
 pip install numpy pandas tqdm scikit-learn matplotlib huggingface-hub opencv-python ultralytics imageio-ffmpeg ipython ipykernel jupyterlab
 ```
 
-If a `requirements.txt` is maintained in the repository, the non-PyTorch dependencies can instead be installed with:
+The repository dependency snapshot can be installed with:
 
 ```bash
 pip install -r requirements.txt
@@ -389,11 +341,11 @@ The notebooks were developed with local Windows paths. Some cells contain machin
 
 For the demo notebook, verify the paths for all three model files:
 
-- Hazard detector: `weights/Yolo_hazards_detection/best.pt`
-- Pose model: `weights/Yolo_pose11n/yolo11n-pose.pt`
-- ST-GCN: `weights/ST-GCN/best_model.pt`
+- Hazard detector: `Weights/Yolo_hazards_detection/best.pt`
+- Pose model: `Weights/Yolo_pose11n/yolo11n-pose.pt`
+- ST-GCN: `Weights/ST-GCN/best_model.pt`
 
-Also set `VIDEO_PATH` to a local input video. The sample rendered videos in `demo/` are outputs and cannot be used as the original input unless that is specifically intended.
+Also set `VIDEO_PATH` to a local input video. The sample rendered videos in `Demo/` are outputs and cannot be used as the original input unless that is specifically intended.
 
 The skeleton-building notebook loads a large pickle file into memory. Ensure sufficient RAM is available, and only load trusted pickle files.
 
