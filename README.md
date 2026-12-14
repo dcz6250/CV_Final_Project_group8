@@ -10,9 +10,10 @@ complementary risk-assessment modes.
 
 Repository: https://github.com/dcz6250/CV_Final_Project_group8
 
-The repository contains the project notebooks, trained model weights,
-experimental results, and sample offline-demo videos. Original datasets
-and original input videos are not redistributed here.
+The repository contains the ST-GCN training and integrated-demo notebooks,
+the YOLO11n hazard-detector training and evaluation notebook, trained model
+weights, experimental results, and sample offline-demo videos. Original
+datasets and original input videos are not redistributed here.
 
 ------------------------------------------------------------------------
 
@@ -36,7 +37,7 @@ videos. It does not retrain the models during demo execution.
 
 ## 2. System Architecture
 
-``` mermaid
+```mermaid
 flowchart TD
     A[Input Video] --> B[YOLO Hazard Detector]
     A --> C[YOLO11n-Pose + ByteTrack]
@@ -56,7 +57,7 @@ flowchart TD
 
 | Component             | Method / Model                                          | Role                                                                 |
 |-----------------------|---------------------------------------------------------|----------------------------------------------------------------------|
-| Hazard detection      | Fine-tuned YOLO detector                                | Detects fire, smoke, wet floor, knife, and stairs.                   |
+| Hazard detection      | Fine-tuned YOLO11n detector                                | Detects fire, smoke, wet floor, knife, and stairs.                   |
 | Human pose estimation | YOLO11n-Pose                                            | Extracts 17 COCO keypoints for each detected person.                 |
 | Person tracking       | ByteTrack with an additional stable-ID association step | Maintains person identities across short tracking gaps.              |
 | Action recognition    | Custom ST-GCN                                           | Classifies 30-frame skeleton sequences into 15 macro action classes. |
@@ -142,63 +143,40 @@ The project uses the official non-wheelchair split. The dataset-building
 notebook downloads the released keypoint archive, split files, and
 supporting metadata.
 
+
 ### 4.2 Indoor elder objection — YOLO Hazard-Detection Training Dataset
 
-- **Source:** Roboflow Universe — **Indoor elder objection, Version 3**.
-- **Task:** Object Detection.
-- **Annotation type:** object-level bounding boxes associated with class
-  labels, used as YOLO detection supervision.
-- **Usage:** training the YOLO-based hazard detection model.
-- **Target classes used by this project:**
+- **Upstream dataset (as confirmed by the project team):** [Roboflow Universe — Indoor elder objection, Version 3](https://universe.roboflow.com/search?q=Indoor%20elder%20objection).
+- **Task:** Object detection.
+- **Annotation type:** object-level bounding boxes with class labels.
+- **Usage:** training the five-class YOLO11n hazard detector.
+- **Local preparation:** the training notebook documents local data preparation and class-label correction, with separate training, validation and test splits. The original images, labels and dataset YAML files are not included in the repository.
 
-| Class ID | Category  |
-|---------:|-----------|
-|        0 | Fire      |
-|        1 | Smoke     |
-|        2 | Wet Floor |
-|        3 | Knife     |
-|        4 | Stairs    |
+| Class ID | Category |
+|---:|---|
+| 0 | `fire` |
+| 1 | `smoke` |
+| 2 | `wet_floor` |
+| 3 | `knife` |
+| 4 | `stairs` |
 
-The Roboflow Version 3 dataset is the actual source of the YOLO
-hazard-detection training data. The original images and annotation files
-are not included in this repository; obtain the Version 3 export from
-Roboflow and configure the dataset paths locally before training.
+The project team identifies the Roboflow Version 3 export as the upstream data source. The public listing does not establish how every annotation was created or independently quality-checked; no specific manual-annotation or quality-audit procedure is claimed here.
 
-The public dataset listing identifies the task as object detection and
-provides class information. It does not clearly establish whether every
-annotation was manually created, automatically generated, or
-independently quality-checked. Therefore, this README describes the
-labels as bounding-box annotations and does not claim a specific
-annotation provenance or quality-audit procedure.
-
-> **IMPORTANT — CORRECTION OF DATASET METADATA IN `metrics.txt`**
+> [!IMPORTANT]
+> **Dataset provenance correction — `metrics.txt` and the YOLO training notebook**
 >
-> The file `Weights/Yolo_hazards_detection/metrics.txt` is included in
-> this repository, but its recorded YOLO dataset-source/path information
-> is **incorrect**.
+> The historical file [`Weights/Yolo_hazards_detection/metrics.txt`](Weights/Yolo_hazards_detection/metrics.txt) and the newly included [`Yolo_Hazard_Detection/Training.ipynb`](Yolo_Hazard_Detection/Training.ipynb) contain the original local dataset identifiers `PHELE_v2` and `PHELE_v5_target_only`.
 >
-> In particular, the following entries in that file are erroneous:
+> **The team confirms that the upstream dataset was Roboflow Universe — Indoor elder objection (Version 3), not the separate PHELE public dataset.** Interpreting the historical PHELE identifiers as the upstream dataset name is a metadata misidentification.
 >
-> - `PHELE_v2`
-> - `PHELE_v5_target_only`
+> For transparency, the original local configuration paths are retained:
 >
-> **PHELE was NOT used in this project.** These PHELE references do not
-> describe the dataset used to train the YOLO hazard detector.
+> - Training and held-out test configuration: `C:\PHELE_YOLO11\PHELE_v2\data.yaml`.
+> - Separate validation configuration: `C:\PHELE_YOLO11\PHELE_v5_target_only\data.yaml`.
 >
-> The correct and actual YOLO training dataset is:
+> These paths are historical records, not verified public dataset identities. The new notebook explicitly notes the unresolved relationship between the local processed configurations and the Roboflow export. Because the original images, labels, YAML files and preprocessing records are not supplied here, the exact mapping cannot be independently verified.
 >
-> **Roboflow Universe — Indoor elder objection (Version 3).**
->
-> The original `metrics.txt` has been retained as an experiment record
-> and has not been edited. For dataset provenance, **this README is the
-> authoritative project record**; do not use the PHELE dataset names or
-> paths shown in `metrics.txt`.
->
-> This correction applies specifically to the dataset-source/path
-> metadata in `metrics.txt`. It does not, by itself, establish that the
-> numerical evaluation values in that file are incorrect or correct;
-> those values should be interpreted as the recorded experiment metrics,
-> not as independently revalidated results.
+> This README records the team's correction of the upstream dataset attribution while preserving the original experiment metadata. The correction does not independently revalidate the reported numerical metrics or establish the exact provenance of the validation/test samples.
 
 ### 4.3 ViCaS — End-to-End System Testing
 
@@ -327,23 +305,27 @@ task.
 - The official test subjects are kept separate from the
   training/validation subjects.
 
+
 ## 6. Repository Structure
 
-The directory names below match the case-sensitive paths in this GitHub
-repository.
+The directory names below match the case-sensitive paths in the submitted project archive.
 
-``` text
+```text
 CV_Final_Project_group8/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── .gitattributes
 │
-├── Notebooks/
+├── ST-GCN/
 │   ├── 01_download_dataset.ipynb
 │   ├── 02_build_skeleton_dataset.ipynb
 │   ├── 03_prepare_training_data.ipynb
 │   ├── 04_train_stgcn.ipynb
 │   └── 05_home_safety_demo.ipynb
+│
+├── Yolo_Hazard_Detection/
+│   └── Training.ipynb
 │
 ├── Weights/
 │   ├── ST-GCN/
@@ -358,7 +340,20 @@ CV_Final_Project_group8/
 │
 ├── Results/
 │   ├── ST-GCN/
+│   │   ├── test_metrics.csv
+│   │   ├── test_per_class.csv
+│   │   ├── test_confusion_matrix.png
+│   │   ├── val_confusion_matrix.png
+│   │   ├── training_curves.png
+│   │   ├── training_history.csv
+│   │   └── per_class_history.csv
 │   └── Yolo_hazards_detection/
+│       ├── results.csv
+│       ├── results.png
+│       ├── val_confusion_matrix.png
+│       ├── val_confusion_matrix_normalized.png
+│       ├── test_confusion_matrix.png
+│       └── test_confusion_matrix_normalized.png
 │
 └── Demo/
     ├── video1/
@@ -405,30 +400,62 @@ The best validation Macro-F1 in the included training history was
 obtained at **Epoch 13** (approximately 73.10%). The final test metrics
 above were evaluated using the best checkpoint.
 
-### Hazard Detector — YOLO
 
-The following values are the saved YOLO evaluation results included with
-this project. The actual training data source is **Indoor elder
-objection (Roboflow Universe, Version 3)**.
+### Hazard Detector — YOLO11n (V1 Baseline)
 
-| Split      | Precision | Recall | mAP@50 | mAP@50:95 |
-|------------|----------:|-------:|-------:|----------:|
-| Validation |    55.63% | 51.20% | 53.87% |    29.82% |
-| Test       |    59.22% | 47.51% | 48.94% |    26.77% |
+Training and evaluation are documented in [`Yolo_Hazard_Detection/Training.ipynb`](Yolo_Hazard_Detection/Training.ipynb).
 
-The recorded YOLO training run was configured for 50 epochs. Precision
-and recall are reported at the operating point selected from the
-Ultralytics F1-confidence curve; mAP is calculated across confidence
-thresholds. The confusion matrices use a separate confidence setting, so
-their operating point should not be interpreted as the same one used for
-the reported precision/recall values.
+The final report calls the submitted model **V1 Baseline**, while the archived experiment was named `V2_Baseline`. These names refer to the same checkpoint. The newly included notebook was prepared after the original experiment to document its settings, inspect the existing checkpoint and provide optional reproduction code; it is not the original training log. Running its default cells does not retrain or reevaluate the model.
 
-> **YOLO metadata note:** `Weights/Yolo_hazards_detection/metrics.txt`
-> contains incorrect dataset-source/path entries (`PHELE_v2` and
-> `PHELE_v5_target_only`). PHELE was not used. The correct YOLO training
-> dataset is Indoor elder objection (Roboflow Universe, Version 3), as
-> documented in Section 4.2. This note corrects dataset provenance; it
-> does not independently revalidate the numerical metrics.
+#### Recorded training configuration
+
+| Setting | Recorded value |
+|---|---|
+| Pretrained architecture | `yolo11n.pt` (YOLO11 nano, detection) |
+| Target classes | 5 |
+| Epochs requested / completed | 50 / 50 |
+| Image size | 640 |
+| Batch size | 8 |
+| Optimizer | `auto` |
+| `lr0` (stored configuration) | 0.01 |
+| Early-stopping patience | 20 |
+| Random seed | 0 |
+| AMP | Enabled |
+| Workers | 0 |
+| Original device | NVIDIA RTX 3060 Laptop GPU (6 GB VRAM), GPU 0 |
+| Classification-loss coefficient (`cls`) | 0.5 |
+| Class-frequency weighting (`cls_pw`) | 0.0 (no extra frequency weighting) |
+| Mosaic augmentation | 1.0 |
+| Cosine learning rate | Disabled |
+
+These settings are transcribed in the training notebook from the historical experiment configuration. With `optimizer="auto"`, Ultralytics can override manually specified learning-rate or momentum settings; `lr0=0.01` is the stored configuration entry, not the effective learning rate throughout training.
+
+The included [`results.csv`](Results/Yolo_hazards_detection/results.csv) contains 50 epoch records, with the highest recorded training-run validation mAP@50:95 at **epoch 44**. This training curve should not be confused with the separately saved validation and test evaluations below.
+
+#### Existing trained checkpoint
+
+- Checkpoint: [`Weights/Yolo_hazards_detection/best.pt`](Weights/Yolo_hazards_detection/best.pt).
+- Historical experiment record: [`Weights/Yolo_hazards_detection/metrics.txt`](Weights/Yolo_hazards_detection/metrics.txt).
+- The SHA-256 of the submitted checkpoint matches the reference in the training notebook and `metrics.txt`:
+
+```text
+48157bc9b7c102e0f9aeff1f01fe305137a5d2033ece3e2be64a43fe1d06b263
+```
+
+The hash match confirms the checkpoint bytes match the recorded reference; it does not verify model accuracy or dataset provenance.
+
+#### Recorded validation and test results
+
+| Evaluation | Images | Precision | Recall | mAP@50 | mAP@50:95 |
+|---|---:|---:|---:|---:|---:|
+| Validation | 2,261 | 55.63% | 51.20% | 53.87% | 29.82% |
+| Test | 2,229 | 59.22% | 47.51% | 48.94% | 26.77% |
+
+The table reproduces historical results from the original experiment record; the new notebook does not compute them again by default. The separate validation configuration (`PHELE_v5_target_only`) and test configuration (`PHELE_v2`) are not the same sample set.
+
+Precision and recall are reported at the operating point selected from the Ultralytics F1-confidence curve; mAP is calculated across confidence thresholds. The archived confusion matrices use `conf=0.001` and a ground-truth matching IoU of 0.5. This is distinct from the precision/recall operating point and from the NMS IoU setting.
+
+> **Dataset metadata notice:** The team confirms Roboflow Universe — Indoor elder objection (Version 3) as the upstream training source, not the separate PHELE public dataset. The PHELE identifiers in `metrics.txt` and the training notebook are preserved historical local configuration names, not authoritative upstream dataset labels. The exact mapping of the local configurations to the public export has not been independently verified. See Section 4.2 for the full correction and provenance limitation.
 
 ### Result Files
 
@@ -458,8 +485,7 @@ Sample frames:
 
 ![Demo 2 sample frame](Demo/video2/5.733.jpg)
 
-The demo notebook exports an annotated MP4, a per-frame CSV log, and
-screenshots for newly triggered warning/danger events. The generated
+The [integrated demo notebook](ST-GCN/05_home_safety_demo.ipynb) exports an annotated MP4, a per-frame CSV log, and screenshots for newly triggered warning/danger events. The generated
 output directory is configured as
 `demo_results/mode1|mode2/<video_name>/` in the notebook. The input
 video is not overwritten.
@@ -469,7 +495,7 @@ video is not overwritten.
 The notebooks were developed in a Windows environment with CUDA-enabled
 PyTorch. The committed `requirements.txt` is a dependency snapshot and
 pins PyTorch `2.10.0+cu128`, torchvision `0.25.0+cu128`, and torchaudio
-`2.10.0+cu128`. The original development machine used an NVIDIA GeForce
+`2.10.0+cu128`. The recorded development environment used an NVIDIA GeForce
 RTX 3060 with CUDA 12.8.
 
 For GPU execution, make sure the installed PyTorch build is compatible
@@ -481,27 +507,53 @@ selector](https://pytorch.org/get-started/locally/).
 
 Create and activate a Python environment, then install the dependencies:
 
-``` bash
+```bash
 pip install -r requirements.txt
 ```
 
-If installation of the pinned PyTorch build is incompatible with the
-local environment, install a compatible PyTorch build separately using
-the official PyTorch selector, then adjust the corresponding entries in
-`requirements.txt`.
+The pinned `+cu128` PyTorch packages may require the appropriate PyTorch
+CUDA package index. If the snapshot cannot be installed as-is, install
+the compatible PyTorch packages using the official selector and adjust
+the corresponding entries in `requirements.txt`. The snapshot represents
+the supplied development environment; a fresh installation has not been
+verified as part of this documentation update.
+
 
 ## 10. Usage
 
-Run the notebooks in the following order when rebuilding the skeleton
-action-recognition dataset and training the ST-GCN model:
+### ST-GCN — Dataset Preparation and Training
 
-| Order | Notebook                          | Purpose                                                                                    | Main output                                        |
-|------:|-----------------------------------|--------------------------------------------------------------------------------------------|----------------------------------------------------|
-|     1 | `01_download_dataset.ipynb`       | Download SAFER-Activities files from Hugging Face and extract the keypoint archive.        | `SAFER-Activities/`                                |
-|     2 | `02_build_skeleton_dataset.ipynb` | Build per-video skeleton features, sliding windows, labels, split indexes, and a manifest. | `processed_30f_13j_dual/`                          |
-|     3 | `03_prepare_training_data.ipynb`  | Pack windows into arrays and generate subject-wise train/validation indexes.               | `processed_windows/`                               |
-|     4 | `04_train_stgcn.ipynb`            | Train and evaluate the 15-class ST-GCN model.                                              | Model checkpoints and training/evaluation results. |
-|     5 | `05_home_safety_demo.ipynb`       | Load the trained models and process an input video in Mode 1 or Mode 2.                    | Annotated video, CSV log, and event screenshots.   |
+Run the first four notebooks in sequence if rebuilding the skeleton dataset or retraining the ST-GCN classifier.
+
+| Order | Notebook | Purpose |
+|---:|---|---|
+| 1 | [`01_download_dataset.ipynb`](ST-GCN/01_download_dataset.ipynb) | Download and extract SAFER-Activities keypoint files. |
+| 2 | [`02_build_skeleton_dataset.ipynb`](ST-GCN/02_build_skeleton_dataset.ipynb) | Construct skeleton features, sliding windows and action labels. |
+| 3 | [`03_prepare_training_data.ipynb`](ST-GCN/03_prepare_training_data.ipynb) | Pack data into training arrays and create subject-wise splits. |
+| 4 | [`04_train_stgcn.ipynb`](ST-GCN/04_train_stgcn.ipynb) | Train and evaluate the 15-class ST-GCN model. |
+
+### YOLO Hazard Detection — Training and Evaluation
+
+Open [`Yolo_Hazard_Detection/Training.ipynb`](Yolo_Hazard_Detection/Training.ipynb). It is independent of the ST-GCN dataset preparation and training steps.
+
+By default, the notebook prints the historical training configuration, verifies and loads the submitted `best.pt`, and displays existing result figures. It does not start training, evaluation or standalone prediction unless the corresponding flag is enabled.
+
+> [!NOTE]
+> The notebook's repository-root discovery cell still looks for a directory called `Notebooks/`, which was the earlier layout. In the submitted archive, that directory is now `ST-GCN/`. Before running the notebook, replace `(p / "Notebooks").is_dir()` in the repository-path cell with `(p / "ST-GCN").is_dir()`, or explicitly set `REPO_ROOT` to the project root in that cell. The actual notebook is located at `Yolo_Hazard_Detection/Training.ipynb`. No notebook code has been changed by this documentation update.
+
+| Optional task | Required settings | Output |
+|---|---|---|
+| Reproduce training | Set `DATA_YAML` to a prepared five-class detection dataset; set `RUN_TRAINING = True`. | `local_runs/` |
+| Evaluate the submitted checkpoint | Set `TEST_DATA_YAML` to a labeled dataset YAML with a valid `test` split; set `RUN_EVALUATION = True`. | `local_outputs/` |
+| Standalone hazard inference | Set `INPUT_SOURCE` to an image or video; set `RUN_PREDICTION = True`. | `local_outputs/` |
+
+For retraining, obtain the Roboflow data and reproduce the original local data preparation as far as the available documentation permits. Confirm the five class IDs match Section 4.2. The notebook starts a new run from `yolo11n.pt` and does not overwrite the submitted checkpoint. For quantitative evaluation, ground-truth bounding-box labels are required; the demo videos alone are insufficient. The optional reproduction code is not a guarantee of an exact reconstruction of the original experiment.
+
+The notebook refers to `args.yaml` and `model_metadata.json` from the historical archive. These original supporting files are not included in the submitted ZIP; `metrics.txt`, the saved result figures, `results.csv`, and the checkpoint are included.
+
+### Integrated System Demo
+
+For the ordinary classroom demo or a new input video, open [`ST-GCN/05_home_safety_demo.ipynb`](ST-GCN/05_home_safety_demo.ipynb), configure the existing weight paths and input video, and select Mode 1 or Mode 2. There is no need to retrain either model. The notebook performs offline video processing and exports an annotated video, CSV log and event screenshots.
 
 ### Dataset Download
 
@@ -513,10 +565,10 @@ is not stored in this GitHub repository.
 The other datasets must be obtained separately:
 
 - **YOLO training:** download/export **Indoor elder objection, Version
-  3** from Roboflow Universe in a YOLO-compatible object-detection
+  3** from [Roboflow Universe](https://universe.roboflow.com/search?q=Indoor%20elder%20objection) in a YOLO-compatible object-detection
   format. Keep the exported images, bounding-box label files, and
   `data.yaml` together, then update the dataset paths used by your
-  training setup.
+  training setup. This is a search link for the named dataset; the exact Version 3 export URL is not recorded in the supplied notebook.
 - **ViCaS system testing:** obtain the required test videos through the
   [official ViCaS project](https://ali2500.github.io/vicas-project/) and
   follow its research-use terms. The project uses the videos as input;
@@ -565,6 +617,11 @@ Ensure sufficient RAM is available, and only load trusted pickle files.
 - Reproducing the exact results requires the corresponding dataset
   versions, model weights, dependency versions, and local path
   configuration.
+- The YOLO notebook is a post-training documentation and reproduction
+  notebook. The exact relationship between the historical local dataset
+  configurations and the Roboflow export is not independently verified;
+  the original dataset files and supporting archive configuration files
+  are not included.
 
 ## 12. Third-party Data, Models, and License
 
